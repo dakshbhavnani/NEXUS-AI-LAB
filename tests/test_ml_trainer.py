@@ -1,0 +1,111 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.nexus.ml.trainer import MLTrainer
+
+
+@pytest.fixture
+def classification_data():
+    rng = np.random.default_rng(42)
+    rows = 120
+
+    feature_a = rng.normal(size=rows)
+    feature_b = rng.normal(size=rows)
+
+    target = np.where(
+        feature_a + feature_b > 0,
+        "positive",
+        "negative",
+    )
+
+    return pd.DataFrame({
+        "feature_a": feature_a,
+        "feature_b": feature_b,
+        "target": target,
+    })
+
+
+@pytest.fixture
+def regression_data():
+    rng = np.random.default_rng(42)
+    rows = 120
+
+    feature_a = rng.normal(size=rows)
+    feature_b = rng.normal(size=rows)
+
+    target = 5 * feature_a + 2 * feature_b + rng.normal(
+        scale=0.2,
+        size=rows,
+    )
+
+    return pd.DataFrame({
+        "feature_a": feature_a,
+        "feature_b": feature_b,
+        "target": target,
+    })
+
+
+def test_classification_training(classification_data):
+    trainer = MLTrainer()
+
+    result = trainer.train(
+        frame=classification_data,
+        target_column="target",
+        task="classification",
+    )
+
+    assert result["task"] == "classification"
+    assert result["best_model"] is not None
+    assert result["best_model_name"] in result["results"]
+    assert result["training_rows"] > 0
+    assert result["testing_rows"] > 0
+
+
+def test_regression_training(regression_data):
+    trainer = MLTrainer()
+
+    result = trainer.train(
+        frame=regression_data,
+        target_column="target",
+        task="regression",
+    )
+
+    assert result["task"] == "regression"
+    assert result["best_model"] is not None
+    assert result["best_model_name"] in result["results"]
+    assert result["results"][result["best_model_name"]]["metrics"]["rmse"] >= 0
+
+
+def test_missing_target_column_is_rejected(classification_data):
+    trainer = MLTrainer()
+
+    with pytest.raises(ValueError, match="Target column"):
+        trainer.train(
+            frame=classification_data,
+            target_column="missing_target",
+            task="classification",
+        )
+
+
+def test_unsupported_task_is_rejected(classification_data):
+    trainer = MLTrainer()
+
+    with pytest.raises(ValueError, match="Unsupported ML task"):
+        trainer.train(
+            frame=classification_data,
+            target_column="target",
+            task="clustering",
+        )
+
+
+def test_target_is_not_used_as_a_feature(classification_data):
+    trainer = MLTrainer()
+
+    result = trainer.train(
+        frame=classification_data,
+        target_column="target",
+        task="classification",
+    )
+
+    assert "target" not in result["preprocessor"].feature_columns

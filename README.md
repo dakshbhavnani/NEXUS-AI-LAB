@@ -18,7 +18,7 @@ The platform aims to transform a project description into a reproducible, evalua
 ## Technology Stack
 
 - **Language:** Python 3.11
-- **Backend:** FastAPI
+- **Backend:** Python modular services (FastAPI integration planned)
 - **Data Processing:** Pandas, NumPy
 - **Machine Learning:** Scikit-learn
 - **Data Validation:** Pydantic
@@ -33,6 +33,7 @@ The platform aims to transform a project description into a reproducible, evalua
 NEXUS follows a modular architecture:
 
 ```text
+
 NEXUS AI LAB
 |
 |-- Core
@@ -45,11 +46,12 @@ NEXUS AI LAB
 |   |-- Project Requests
 |   |-- Dataset Metadata
 |   |-- Dataset Candidates
+|   |-- Preparation Configuration
 |
 |-- Agents
 |   |-- Research Agent
 |   |-- Dataset Discovery Agent
-|   |-- Data Preparation Agent (Planned)
+|   |-- Data Preparation Agent
 |   |-- Model Development Agent (Planned)
 |   |-- Evaluation Agent (Planned)
 |   |-- Reporting Agent (Planned)
@@ -63,16 +65,21 @@ NEXUS AI LAB
 |   |-- Agent Executor
 |   |-- Dataset Discovery
 |   |-- Dataset Ranking
+|   |-- Dataset Inspector
+|   |-- Data Preprocessor
 |
 |-- Orchestrator
 |   |-- Workflow Engine
 |   |-- Task Manager
 |
 |-- Tests
+|   |-- Unit Tests
+|   |-- Integration Tests
 |
 |-- Data
 |-- Artifacts
 |-- Logs
+
 ```
 
 ## Implemented Capabilities
@@ -155,6 +162,66 @@ The Dataset Discovery Agent:
 
 It integrates with the common AgentExecutor.
 
+
+### 7. Dataset Inspection and Quality Analysis
+
+The Dataset Inspector currently supports:
+
+- CSV
+- Excel (`.xlsx`, `.xls`)
+- JSON
+- Parquet
+
+It provides:
+
+- Dataset dimensions and column information.
+- Missing-value detection.
+- Duplicate-row detection.
+- Numeric descriptive statistics.
+- IQR-based numeric outlier detection.
+- Data-quality warnings and recommendations.
+- File type, file size, and allowed-directory validation.
+
+The inspection process does not automatically remove outliers or modify the original dataset.
+
+### 8. Data Preprocessing Service
+
+The preprocessing service currently supports:
+
+- Missing-value handling through configurable strategies.
+- Numeric feature scaling.
+- Categorical feature encoding.
+- Duplicate-row handling during training preparation.
+- Target-column preservation.
+- Consistent feature transformations during inference.
+- Handling of previously unseen categorical values.
+- Validation of missing and unexpected features.
+
+Supported scaling strategies include Standard, MinMax, Robust, and None.
+
+Supported categorical encoding strategies include One-Hot, Ordinal, and None.
+
+The preprocessing service maintains fitted transformations for subsequent inference transformations.
+
+### 9. Data Preparation Agent
+
+The Data Preparation Agent integrates dataset inspection and preprocessing into the multi-agent execution pipeline.
+
+It can:
+
+- Validate project and preparation configuration.
+- Resolve and load a selected dataset.
+- Generate a dataset quality report.
+- Apply configured preprocessing.
+- Save prepared datasets separately from source datasets.
+- Preserve the original dataset.
+- Generate collision-safe output filenames to avoid overwriting previous preparation results.
+- Return structured, JSON-serializable execution results.
+- Report preprocessing warnings and limitations.
+
+The agent is integrated with the common AgentExecutor and workflow orchestration architecture.
+
+
 ## Dataset Discovery Limitations
 
 - Dataset metadata is primarily provider-reported.
@@ -165,6 +232,18 @@ It integrates with the common AgentExecutor.
 - Kaggle authentication and provider integration are not yet implemented.
 - Google Dataset Search integration is not yet implemented.
 - No model training is performed by the current discovery workflow.
+
+
+
+## Data Preparation Limitations
+
+- The Data Preparation Agent currently applies `fit_transform` to the dataset supplied to it.
+- The ML Trainer implements a separate train/test evaluation workflow: it splits the data before fitting preprocessing transformations, fits preprocessing on training features only, and transforms the test features using the fitted preprocessor.
+- The current ML evaluation uses a held-out test split. Cross-validation and hyperparameter optimization are planned.
+- Outlier detection reports potential outliers; it does not automatically treat or remove them.
+- Current real-world benchmarks demonstrate compatibility with selected datasets, not broad dataset reliability or production-scale performance.
+- Synthetic automated tests do not establish real-world model accuracy.
+
 
 ## Testing
 
@@ -182,7 +261,42 @@ Check dependency health:
 & $python -m pip check
 ```
 
-The Day 5 implementation currently passes all 93 automated tests.
+### Latest Verified Test Results
+
+| Validation | Result |
+|---|---:|
+| Complete automated tests | 175 passed |
+| Dependency health | No broken requirements |
+| Git whitespace validation | No errors reported |
+
+### Dataset Validation Strategy
+
+NEXUS uses two complementary validation approaches:
+
+**1. Synthetic datasets**
+
+Used for repeatable automated unit and integration tests, including expected behavior, missing and invalid data, error handling, edge cases, and regression testing.
+
+**2. Real-world datasets**
+
+The current benchmark script evaluates:
+
+- Wine dataset: multiclass classification.
+- Diabetes dataset: regression.
+- Dataset compatibility, preprocessing, model comparison, and held-out evaluation.
+
+Synthetic test success must not be interpreted as proof of real-world reliability or predictive accuracy.
+
+Real-world benchmark results are initial experiments, not proof of generalization or production readiness.
+
+### Real-World Benchmark Results
+
+| Dataset | Task | Best Model | Result |
+|---|---|---|---:|
+| Wine | Classification | Random Forest | Accuracy: 1.0000 |
+| Diabetes | Regression | Linear Regression | R²: 0.4526 |
+
+Results are from a single 80/20 train/test split using random_state=42. Cross-validation is required before making generalization claims.
 
 ## Development Progress
 
@@ -193,19 +307,23 @@ The Day 5 implementation currently passes all 93 automated tests.
 | 3 | Workflow orchestration foundation | Completed |
 | 4 | Research Agent and agent execution pipeline | Completed |
 | 5 | Multi-provider dataset discovery and ranking | Completed |
-| 6 | Dataset preparation and validation | Planned |
+| 6 | Dataset inspection, preprocessing and Data Preparation Agent | Completed |
+| 7 | ML model registry, training workflow and artifact management | Implemented and tested |
+| 8 | Initial real-world classification and regression benchmarks | Executed |
+
+
 
 ## Planned Development
 
-- Dataset downloading and local dataset inspection.
-- Data quality analysis and preprocessing.
-- Data Preparation Agent.
-- Model Development Agent.
-- Automated model comparison and evaluation.
-- Reporting Agent.
+- Cross-validation and hyperparameter optimization.
+- Feature importance and model explainability.
+- Class imbalance handling and advanced evaluation.
+- Dataset downloading and controlled local dataset management.
+- Model Development Agent integration.
+- Evaluation Agent and technical report generation.
 - FastAPI endpoints and frontend integration.
-- End-to-end workflow testing.
-- Portfolio documentation and release.
+- End-to-end workflow automation.
+- Production hardening, deployment and portfolio documentation.
 
 ## Engineering Principles
 
