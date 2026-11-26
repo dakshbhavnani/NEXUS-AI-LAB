@@ -238,12 +238,13 @@ The agent is integrated with the common AgentExecutor and workflow orchestration
 ## Data Preparation Limitations
 
 - The Data Preparation Agent currently applies `fit_transform` to the dataset supplied to it.
-- The ML Trainer implements a separate train/test evaluation workflow: it splits the data before fitting preprocessing transformations, fits preprocessing on training features only, and transforms the test features using the fitted preprocessor.
-- The current ML evaluation uses a held-out test split. Cross-validation and hyperparameter optimization are planned.
+- The ML Trainer implements a separate train/test evaluation workflow: it splits the data before fitting preprocessing transformations, fits preprocessing on training features only, and transforms test features using the fitted preprocessor.
+- A standalone `CrossValidator` supports classification and regression evaluation using stratified or standard K-fold splitting, respectively.
+- Cross-validation fits preprocessing independently within each training fold to reduce data leakage.
+- Hyperparameter optimization is not yet implemented.
 - Outlier detection reports potential outliers; it does not automatically treat or remove them.
 - Current real-world benchmarks demonstrate compatibility with selected datasets, not broad dataset reliability or production-scale performance.
 - Synthetic automated tests do not establish real-world model accuracy.
-
 
 ## Testing
 
@@ -261,11 +262,21 @@ Check dependency health:
 & $python -m pip check
 ```
 
+Run the real-world benchmark:
+
+```powershell
+& $python scripts/run_real_world_benchmark.py
+```
+
+The benchmark report is generated at:
+
+`artifacts/benchmarks/real_world_benchmark.json`
+
 ### Latest Verified Test Results
 
 | Validation | Result |
 |---|---:|
-| Complete automated tests | 175 passed |
+| Complete automated tests | 192 passed |
 | Dependency health | No broken requirements |
 | Git whitespace validation | No errors reported |
 
@@ -279,11 +290,14 @@ Used for repeatable automated unit and integration tests, including expected beh
 
 **2. Real-world datasets**
 
-The current benchmark script evaluates:
+The benchmark script currently evaluates:
 
-- Wine dataset: multiclass classification.
-- Diabetes dataset: regression.
-- Dataset compatibility, preprocessing, model comparison, and held-out evaluation.
+- Wine dataset: multiclass classification (178 rows, 13 features).
+- Diabetes dataset: regression (442 rows, 10 features).
+- Dataset compatibility and preprocessing.
+- Model comparison using Logistic Regression, Decision Tree, Random Forest, and Linear Regression where applicable.
+- Holdout evaluation using an 80/20 train/test split.
+- Five-fold cross-validation with mean and standard deviation metrics.
 
 Synthetic test success must not be interpreted as proof of real-world reliability or predictive accuracy.
 
@@ -291,12 +305,25 @@ Real-world benchmark results are initial experiments, not proof of generalizatio
 
 ### Real-World Benchmark Results
 
-| Dataset | Task | Best Model | Result |
-|---|---|---|---:|
-| Wine | Classification | Random Forest | Accuracy: 1.0000 |
-| Diabetes | Regression | Linear Regression | R²: 0.4526 |
+**Holdout evaluation — 80/20 split, random_state=42**
 
-Results are from a single 80/20 train/test split using random_state=42. Cross-validation is required before making generalization claims.
+| Dataset | Winning model | Metric |
+|---|---|---:|
+| Wine Classification | Random Forest | Accuracy: 1.0000 |
+| Diabetes Regression | Linear Regression | R²: 0.4526 |
+
+**Five-fold cross-validation — random_state=42**
+
+| Dataset | Winning model | Metric |
+|---|---|---:|
+| Wine Classification | Logistic Regression | Accuracy: 0.9833 ± 0.0136 |
+| Diabetes Regression | Linear Regression | R²: 0.4785 ± 0.0850 |
+
+The Wine holdout result and cross-validation result select different winning models. This illustrates why a single train/test split should not be treated as sufficient evidence of model generalization.
+
+The Diabetes cross-validation R² indicates that Linear Regression explains approximately 47.85% of target variance on average across the five validation folds.
+
+These benchmarks use selected datasets and fixed configurations. They do not establish production readiness or guarantee performance on unseen datasets.
 
 ## Development Progress
 
@@ -310,12 +337,11 @@ Results are from a single 80/20 train/test split using random_state=42. Cross-va
 | 6 | Dataset inspection, preprocessing and Data Preparation Agent | Completed |
 | 7 | ML model registry, training workflow and artifact management | Implemented and tested |
 | 8 | Initial real-world classification and regression benchmarks | Executed |
-
-
+| 9 | Standalone cross-validation and real-world benchmark integration | Implemented, tested and executed |
 
 ## Planned Development
 
-- Cross-validation and hyperparameter optimization.
+- Hyperparameter optimization and advanced model selection.
 - Feature importance and model explainability.
 - Class imbalance handling and advanced evaluation.
 - Dataset downloading and controlled local dataset management.

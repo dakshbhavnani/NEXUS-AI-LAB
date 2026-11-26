@@ -4,59 +4,445 @@
         "task": "classification",
         "rows": 178,
         "features": 13,
-        "best_model": "random_forest",
-        "training_rows": 142,
-        "testing_rows": 36,
-        "metrics": {
-            "logistic_regression": {
-                "accuracy": 0.9722222222222222,
-                "precision": 0.974074074074074,
-                "recall": 0.9722222222222222,
-                "f1_score": 0.9719701552732407
+        "holdout_evaluation": {
+            "best_model": "random_forest",
+            "training_rows": 142,
+            "testing_rows": 36,
+            "metrics": {
+                "logistic_regression": {
+                    "accuracy": 0.9722222222222222,
+                    "precision": 0.974074074074074,
+                    "recall": 0.9722222222222222,
+                    "f1_score": 0.9719701552732407
+                },
+                "decision_tree": {
+                    "accuracy": 0.9444444444444444,
+                    "precision": 0.9513888888888888,
+                    "recall": 0.9444444444444444,
+                    "f1_score": 0.9449614374099499
+                },
+                "random_forest": {
+                    "accuracy": 1.0,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1_score": 1.0
+                }
             },
-            "decision_tree": {
-                "accuracy": 0.9444444444444444,
-                "precision": 0.9513888888888888,
-                "recall": 0.9444444444444444,
-                "f1_score": 0.9449614374099499
-            },
-            "random_forest": {
-                "accuracy": 1.0,
-                "precision": 1.0,
-                "recall": 1.0,
-                "f1_score": 1.0
-            }
+            "artifact_path": "C:\\Users\\Daksh\\OneDrive\\Documents\\AIML PROJECT\\NEXUS AI LAB\\artifacts\\models\\nexus_classification_52491f5485ab.joblib"
         },
-        "artifact_path": "artifacts\\models\\nexus_classification_4a575f84d3af.joblib"
+        "cross_validation": {
+            "n_splits": 5,
+            "random_state": 42,
+            "scoring_metric": "f1_score",
+            "best_model": "logistic_regression",
+            "folds": [
+                {
+                    "fold": 1,
+                    "training_rows": 142,
+                    "validation_rows": 36
+                },
+                {
+                    "fold": 2,
+                    "training_rows": 142,
+                    "validation_rows": 36
+                },
+                {
+                    "fold": 3,
+                    "training_rows": 142,
+                    "validation_rows": 36
+                },
+                {
+                    "fold": 4,
+                    "training_rows": 143,
+                    "validation_rows": 35
+                },
+                {
+                    "fold": 5,
+                    "training_rows": 143,
+                    "validation_rows": 35
+                }
+            ],
+            "models": {
+                "logistic_regression": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "accuracy": 0.9722222222222222,
+                            "precision": 0.9747474747474748,
+                            "recall": 0.9722222222222222,
+                            "f1_score": 0.9723691945914168
+                        },
+                        {
+                            "fold": 2,
+                            "accuracy": 0.9722222222222222,
+                            "precision": 0.9747474747474748,
+                            "recall": 0.9722222222222222,
+                            "f1_score": 0.9723691945914168
+                        },
+                        {
+                            "fold": 3,
+                            "accuracy": 0.9722222222222222,
+                            "precision": 0.974074074074074,
+                            "recall": 0.9722222222222222,
+                            "f1_score": 0.9719701552732407
+                        },
+                        {
+                            "fold": 4,
+                            "accuracy": 1.0,
+                            "precision": 1.0,
+                            "recall": 1.0,
+                            "f1_score": 1.0
+                        },
+                        {
+                            "fold": 5,
+                            "accuracy": 1.0,
+                            "precision": 1.0,
+                            "recall": 1.0,
+                            "f1_score": 1.0
+                        }
+                    ],
+                    "mean_metrics": {
+                        "accuracy": 0.9833333333333332,
+                        "precision": 0.9847138047138048,
+                        "recall": 0.9833333333333332,
+                        "f1_score": 0.983341708891215
+                    },
+                    "std_metrics": {
+                        "accuracy": 0.013608276348795441,
+                        "precision": 0.0124835481073047,
+                        "recall": 0.013608276348795441,
+                        "f1_score": 0.013602218180392983
+                    },
+                    "error": null
+                },
+                "decision_tree": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "accuracy": 0.8888888888888888,
+                            "precision": 0.8910580160580159,
+                            "recall": 0.8888888888888888,
+                            "f1_score": 0.8869434269434271
+                        },
+                        {
+                            "fold": 2,
+                            "accuracy": 0.9166666666666666,
+                            "precision": 0.9225071225071224,
+                            "recall": 0.9166666666666666,
+                            "f1_score": 0.9155725840783313
+                        },
+                        {
+                            "fold": 3,
+                            "accuracy": 0.8888888888888888,
+                            "precision": 0.8939393939393939,
+                            "recall": 0.8888888888888888,
+                            "f1_score": 0.8902691511387163
+                        },
+                        {
+                            "fold": 4,
+                            "accuracy": 0.8571428571428571,
+                            "precision": 0.8602597402597403,
+                            "recall": 0.8571428571428571,
+                            "f1_score": 0.8577425572927823
+                        },
+                        {
+                            "fold": 5,
+                            "accuracy": 0.9428571428571428,
+                            "precision": 0.9495798319327731,
+                            "recall": 0.9428571428571428,
+                            "f1_score": 0.9417857142857142
+                        }
+                    ],
+                    "mean_metrics": {
+                        "accuracy": 0.8988888888888888,
+                        "precision": 0.9034688209394091,
+                        "recall": 0.8988888888888888,
+                        "f1_score": 0.8984626867477943
+                    },
+                    "std_metrics": {
+                        "accuracy": 0.028955095946218597,
+                        "precision": 0.030333298440321614,
+                        "recall": 0.028955095946218597,
+                        "f1_score": 0.028381647650422143
+                    },
+                    "error": null
+                },
+                "random_forest": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "accuracy": 0.9722222222222222,
+                            "precision": 0.9747474747474748,
+                            "recall": 0.9722222222222222,
+                            "f1_score": 0.9723691945914168
+                        },
+                        {
+                            "fold": 2,
+                            "accuracy": 1.0,
+                            "precision": 1.0,
+                            "recall": 1.0,
+                            "f1_score": 1.0
+                        },
+                        {
+                            "fold": 3,
+                            "accuracy": 0.9722222222222222,
+                            "precision": 0.9747474747474748,
+                            "recall": 0.9722222222222222,
+                            "f1_score": 0.9723691945914168
+                        },
+                        {
+                            "fold": 4,
+                            "accuracy": 0.9428571428571428,
+                            "precision": 0.9428571428571428,
+                            "recall": 0.9428571428571428,
+                            "f1_score": 0.9428571428571428
+                        },
+                        {
+                            "fold": 5,
+                            "accuracy": 1.0,
+                            "precision": 1.0,
+                            "recall": 1.0,
+                            "f1_score": 1.0
+                        }
+                    ],
+                    "mean_metrics": {
+                        "accuracy": 0.9774603174603176,
+                        "precision": 0.9784704184704186,
+                        "recall": 0.9774603174603176,
+                        "f1_score": 0.9775191064079953
+                    },
+                    "std_metrics": {
+                        "accuracy": 0.021299434518521104,
+                        "precision": 0.021085880496262612,
+                        "recall": 0.021299434518521104,
+                        "f1_score": 0.02128509362924096
+                    },
+                    "error": null
+                }
+            }
+        }
     },
     {
         "dataset": "Diabetes Progression Regression",
         "task": "regression",
         "rows": 442,
         "features": 10,
-        "best_model": "linear_regression",
-        "training_rows": 353,
-        "testing_rows": 89,
-        "metrics": {
-            "linear_regression": {
-                "mae": 42.79409467959996,
-                "mse": 2900.193628493484,
-                "rmse": 53.85344583676595,
-                "r2_score": 0.45260276297191904
+        "holdout_evaluation": {
+            "best_model": "linear_regression",
+            "training_rows": 353,
+            "testing_rows": 89,
+            "metrics": {
+                "linear_regression": {
+                    "mae": 42.79409467959996,
+                    "mse": 2900.193628493484,
+                    "rmse": 53.85344583676595,
+                    "r2_score": 0.45260276297191904
+                },
+                "decision_tree": {
+                    "mae": 53.92134831460674,
+                    "mse": 4887.0,
+                    "rmse": 69.90708118638626,
+                    "r2_score": 0.077602863797119
+                },
+                "random_forest": {
+                    "mae": 44.171235955056176,
+                    "mse": 2959.180561797753,
+                    "rmse": 54.398350726816645,
+                    "r2_score": 0.44146927036843053
+                }
             },
-            "decision_tree": {
-                "mae": 53.92134831460674,
-                "mse": 4887.0,
-                "rmse": 69.90708118638626,
-                "r2_score": 0.077602863797119
-            },
-            "random_forest": {
-                "mae": 44.171235955056176,
-                "mse": 2959.180561797753,
-                "rmse": 54.398350726816645,
-                "r2_score": 0.44146927036843053
-            }
+            "artifact_path": "C:\\Users\\Daksh\\OneDrive\\Documents\\AIML PROJECT\\NEXUS AI LAB\\artifacts\\models\\nexus_regression_56070121932b.joblib"
         },
-        "artifact_path": "artifacts\\models\\nexus_regression_cf88905bc093.joblib"
+        "cross_validation": {
+            "n_splits": 5,
+            "random_state": 42,
+            "scoring_metric": "r2_score",
+            "best_model": "linear_regression",
+            "folds": [
+                {
+                    "fold": 1,
+                    "training_rows": 353,
+                    "validation_rows": 89
+                },
+                {
+                    "fold": 2,
+                    "training_rows": 353,
+                    "validation_rows": 89
+                },
+                {
+                    "fold": 3,
+                    "training_rows": 354,
+                    "validation_rows": 88
+                },
+                {
+                    "fold": 4,
+                    "training_rows": 354,
+                    "validation_rows": 88
+                },
+                {
+                    "fold": 5,
+                    "training_rows": 354,
+                    "validation_rows": 88
+                }
+            ],
+            "models": {
+                "linear_regression": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "mae": 42.79409467959994,
+                            "mse": 2900.1936284934823,
+                            "rmse": 53.853445836765935,
+                            "r2_score": 0.45260276297191926
+                        },
+                        {
+                            "fold": 2,
+                            "mae": 41.582602747061,
+                            "mse": 2662.637608619616,
+                            "rmse": 51.60075201602798,
+                            "r2_score": 0.5732001497272166
+                        },
+                        {
+                            "fold": 3,
+                            "mae": 47.22331115957241,
+                            "mse": 3312.3058888352602,
+                            "rmse": 57.55263581136194,
+                            "r2_score": 0.39144785125488846
+                        },
+                        {
+                            "fold": 4,
+                            "mae": 42.122355060340055,
+                            "mse": 2797.883552555743,
+                            "rmse": 52.895023892193706,
+                            "r2_score": 0.5842888825400094
+                        },
+                        {
+                            "fold": 5,
+                            "mae": 47.62636803032458,
+                            "mse": 3403.8877929322557,
+                            "rmse": 58.34284697314878,
+                            "r2_score": 0.39081186479489016
+                        }
+                    ],
+                    "mean_metrics": {
+                        "mae": 44.269746335379594,
+                        "mse": 3015.3816942872713,
+                        "rmse": 54.84894090589967,
+                        "r2_score": 0.47847030225778475
+                    },
+                    "std_metrics": {
+                        "mae": 2.6076821944112503,
+                        "mse": 291.23979402678157,
+                        "rmse": 2.641093672779814,
+                        "r2_score": 0.08496746925761757
+                    },
+                    "error": null
+                },
+                "decision_tree": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "mae": 53.92134831460674,
+                            "mse": 4887.0,
+                            "rmse": 69.90708118638626,
+                            "r2_score": 0.077602863797119
+                        },
+                        {
+                            "fold": 2,
+                            "mae": 64.58426966292134,
+                            "mse": 7090.337078651685,
+                            "rmse": 84.20413932017645,
+                            "r2_score": -0.13652522361875064
+                        },
+                        {
+                            "fold": 3,
+                            "mae": 68.2159090909091,
+                            "mse": 7112.511363636364,
+                            "rmse": 84.33570633863431,
+                            "r2_score": -0.3067434646976246
+                        },
+                        {
+                            "fold": 4,
+                            "mae": 66.6590909090909,
+                            "mse": 7166.840909090909,
+                            "rmse": 84.65719644006,
+                            "r2_score": -0.06485326748308218
+                        },
+                        {
+                            "fold": 5,
+                            "mae": 66.81818181818181,
+                            "mse": 7283.613636363636,
+                            "rmse": 85.34408963931618,
+                            "r2_score": -0.3035362146495937
+                        }
+                    ],
+                    "mean_metrics": {
+                        "mae": 64.03975995914197,
+                        "mse": 6708.060597548519,
+                        "rmse": 81.68964258491465,
+                        "r2_score": -0.1468110613303864
+                    },
+                    "std_metrics": {
+                        "mae": 5.190365868581639,
+                        "mse": 912.9861011960347,
+                        "rmse": 5.904480662803368,
+                        "r2_score": 0.1465098191594208
+                    },
+                    "error": null
+                },
+                "random_forest": {
+                    "fold_metrics": [
+                        {
+                            "fold": 1,
+                            "mae": 44.1070786516854,
+                            "mse": 3044.7946752808984,
+                            "rmse": 55.1796581656764,
+                            "r2_score": 0.42531002889198244
+                        },
+                        {
+                            "fold": 2,
+                            "mae": 43.61988764044944,
+                            "mse": 2963.612924719101,
+                            "rmse": 54.439075347760095,
+                            "r2_score": 0.5249561756200307
+                        },
+                        {
+                            "fold": 3,
+                            "mae": 51.25329545454545,
+                            "mse": 3894.044842045454,
+                            "rmse": 62.402282346445105,
+                            "r2_score": 0.2845680817329732
+                        },
+                        {
+                            "fold": 4,
+                            "mae": 48.96215909090909,
+                            "mse": 3504.5753011363636,
+                            "rmse": 59.19945355437298,
+                            "r2_score": 0.4792882236548853
+                        },
+                        {
+                            "fold": 5,
+                            "mae": 45.77909090909091,
+                            "mse": 3185.8747613636365,
+                            "rmse": 56.44355376270736,
+                            "r2_score": 0.42982929434338035
+                        }
+                    ],
+                    "mean_metrics": {
+                        "mae": 46.74430234933606,
+                        "mse": 3318.580500909091,
+                        "rmse": 57.532804635392395,
+                        "r2_score": 0.4287903608486504
+                    },
+                    "std_metrics": {
+                        "mae": 2.92911101113987,
+                        "mse": 341.85515804226355,
+                        "rmse": 2.9252165210224734,
+                        "r2_score": 0.08076033180379602
+                    },
+                    "error": null
+                }
+            }
+        }
     }
 ]
