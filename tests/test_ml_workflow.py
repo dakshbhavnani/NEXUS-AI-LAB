@@ -42,6 +42,11 @@ def test_complete_classification_workflow(tmp_path):
 
     assert artifact["metadata"]["target_column"] == "target"
     assert artifact["metadata"]["task"] == "classification"
+    explanation = result["explainability"]
+
+    assert explanation["task"] == "classification"
+    assert explanation["feature_count"] > 0
+    assert explanation["permutation_importance"]
 
 
 def test_workflow_returns_model_metrics(tmp_path):
@@ -68,3 +73,8 @@ def test_workflow_returns_model_metrics(tmp_path):
     assert "mae" in metrics
     assert "rmse" in metrics
     assert "artifact_path" in result
+    explanation = result["explainability"]
+
+    assert explanation["task"] == "regression"
+    assert explanation["feature_count"] > 0
+    assert explanation["permutation_importance"]

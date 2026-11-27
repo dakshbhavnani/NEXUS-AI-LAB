@@ -391,3 +391,61 @@ NEXUS AI LAB includes a custom hyperparameter optimization engine.
 The optimizer selects hyperparameters using cross-validation.
 The selected configuration must be refitted on training data
 and evaluated on a separate held-out test set.
+
+## Model Explainability
+
+NEXUS AI LAB includes a model explainability engine that helps users understand which input features contribute most to a trained model's predictive performance.
+
+### Key capabilities
+
+- **Permutation Feature Importance:** Measures how much model performance decreases when an individual feature is shuffled.
+- **Native Feature Importance:** Retrieves feature importance from models that expose `feature_importances_` or model coefficients through `coef_`.
+- **Classification Support:** Uses weighted F1-score to evaluate feature importance.
+- **Regression Support:** Uses R² score to evaluate feature importance.
+- **Ranked Results:** Returns features ordered by permutation importance.
+- **Reproducibility:** Supports configurable permutation repetitions and random state.
+- **Input Validation:** Checks model fitting status, feature data, target dimensions, task type, and configuration.
+
+### Training Workflow Integration
+
+Explainability is automatically calculated after the best-performing model is selected.
+
+The analysis uses the held-out test partition after preprocessing has been fitted on training data. It does not use the training partition to calculate permutation importance.
+
+The training result includes an `explainability` field containing:
+
+- Task type and scoring metric.
+- Number of analyzed features.
+- Native feature importance when supported by the selected model.
+- Ranked permutation importance results.
+- Number of permutation repetitions.
+- Random state used for reproducibility.
+
+### Technical Approach
+
+Permutation importance works by measuring the difference between the model's baseline performance and its performance after randomly shuffling one feature.
+
+A larger performance decrease indicates that the model relies more heavily on that feature for its predictions.
+
+### Important Limitations
+
+- Feature importance indicates predictive usefulness, not causation.
+- Correlated features can distribute or mask one another's importance.
+- Importance results depend on the dataset, model, metric, and evaluation partition.
+- Native importance values from different model families are not necessarily directly comparable.
+- The current implementation provides global feature importance, not individual prediction explanations.
+- SHAP-based explanations are not currently implemented.
+
+### Tests
+
+Run the explainability tests:
+
+```powershell
+python -m pytest tests/test_explainability.py -v
+```
+
+Run the trainer and workflow integration tests:
+
+```powershell
+python -m pytest tests/test_ml_trainer.py tests/test_ml_workflow.py -v
+```

@@ -14,6 +14,7 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 
+from src.nexus.ml.explainability import ExplainabilityService
 from src.nexus.ml.model_registry import ModelRegistry
 from src.nexus.services.data_preprocessor import DatasetPreprocessor
 
@@ -220,6 +221,16 @@ class MLTrainer:
                     key=lambda name: successful[name]["metrics"]["rmse"],
                 )
 
+        # Explain the selected model using held-out test data only.
+        explainability = ExplainabilityService().analyze(
+            model=successful[best_model_name]["model"],
+            features=X_test_processed,
+            target=y_test,
+            task=task,
+            n_repeats=5,
+            random_state=random_state,
+        )
+
         return {
             "task": task,
             "target_column": target_column,
@@ -229,4 +240,5 @@ class MLTrainer:
             "results": results,
             "training_rows": len(y_train),
             "testing_rows": len(y_test),
+            "explainability": explainability,
         }

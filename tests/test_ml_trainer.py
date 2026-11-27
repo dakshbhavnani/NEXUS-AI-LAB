@@ -60,6 +60,12 @@ def test_classification_training(classification_data):
     assert result["best_model_name"] in result["results"]
     assert result["training_rows"] > 0
     assert result["testing_rows"] > 0
+    explanation = result["explainability"]
+
+    assert explanation["task"] == "classification"
+    assert explanation["feature_count"] > 0
+    assert explanation["n_repeats"] == 5
+    assert len(explanation["permutation_importance"]) > 0
 
 
 def test_regression_training(regression_data):
@@ -75,6 +81,12 @@ def test_regression_training(regression_data):
     assert result["best_model"] is not None
     assert result["best_model_name"] in result["results"]
     assert result["results"][result["best_model_name"]]["metrics"]["rmse"] >= 0
+    explanation = result["explainability"]
+
+    assert explanation["task"] == "regression"
+    assert explanation["feature_count"] > 0
+    assert explanation["n_repeats"] == 5
+    assert len(explanation["permutation_importance"]) > 0
 
 
 def test_missing_target_column_is_rejected(classification_data):
