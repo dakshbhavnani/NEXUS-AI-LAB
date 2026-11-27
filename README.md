@@ -364,3 +364,30 @@ These benchmarks use selected datasets and fixed configurations. They do not est
 ## Repository
 
 GitHub: https://github.com/dakshbhavnani/NEXUS-AI-LAB
+
+## Hyperparameter Optimization
+
+NEXUS AI LAB includes a custom hyperparameter optimization engine.
+
+### Search strategies
+- Grid Search
+- Randomized Search
+- Custom parameter spaces
+
+### Supported models
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Linear Regression
+
+### Evaluation
+- Classification: weighted F1 score.
+- Regression: R? score.
+- Stratified K-Fold and K-Fold cross-validation.
+- Configurable folds and random state.
+- Fold-local preprocessing to prevent validation data leakage.
+
+### Important
+The optimizer selects hyperparameters using cross-validation.
+The selected configuration must be refitted on training data
+and evaluated on a separate held-out test set.
