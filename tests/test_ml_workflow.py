@@ -47,6 +47,17 @@ def test_complete_classification_workflow(tmp_path):
     assert explanation["task"] == "classification"
     assert explanation["feature_count"] > 0
     assert explanation["permutation_importance"]
+    evaluation = result["advanced_evaluation"]
+
+    assert evaluation["task"] == "classification"
+    assert evaluation["metrics"]["balanced_accuracy"] >= 0
+    assert evaluation["confusion_matrix"]["values"]
+
+    probability_metrics = evaluation["probability_metrics"]
+
+    assert probability_metrics["status"] == "available"
+    assert "roc_auc" in probability_metrics["metrics"]
+    assert "average_precision" in probability_metrics["metrics"]
 
 
 def test_workflow_returns_model_metrics(tmp_path):
@@ -78,3 +89,21 @@ def test_workflow_returns_model_metrics(tmp_path):
     assert explanation["task"] == "regression"
     assert explanation["feature_count"] > 0
     assert explanation["permutation_importance"]
+    evaluation = result["advanced_evaluation"]
+
+    assert evaluation["task"] == "regression"
+    assert "explained_variance" in evaluation["metrics"]
+    assert "residual_diagnostics" in evaluation
+
+    assert "generalization_diagnostics" in result
+
+    generalization = result["generalization_diagnostics"]
+
+    assert generalization["task"] == "regression"
+
+    assert "mae" in generalization["metrics"]
+    assert "rmse" in generalization["metrics"]
+    assert "r2_score" in generalization["metrics"]
+
+    assert generalization["training_rows"] > 0
+    assert generalization["test_rows"] > 0

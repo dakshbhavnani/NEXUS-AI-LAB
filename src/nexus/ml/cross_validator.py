@@ -6,13 +6,17 @@ import pandas as pd
 
 from sklearn.metrics import (
     accuracy_score,
+    balanced_accuracy_score,
+    explained_variance_score,
     f1_score,
     mean_absolute_error,
     mean_squared_error,
+    matthews_corrcoef,
     precision_score,
     r2_score,
     recall_score,
 )
+
 from sklearn.model_selection import KFold, StratifiedKFold
 
 from src.nexus.ml.model_registry import ModelRegistry
@@ -74,18 +78,19 @@ class CrossValidator:
                 "so every validation fold contains at least two rows."
             )
 
+        # Configure cross-validation based on the ML task.
         if task == "classification":
-            if y.nunique() < 2:
+            class_counts = y.value_counts()
+
+            if len(class_counts) < 2:
                 raise ValueError(
                     "Classification requires at least two target classes."
                 )
 
-            class_counts = y.value_counts()
-
             if class_counts.min() < n_splits:
                 raise ValueError(
-                    "Each target class must contain at least n_splits "
-                    "samples for stratified cross-validation."
+                    "Each target class must contain at least "
+                    f"{n_splits} samples for stratified cross-validation."
                 )
 
             splitter = StratifiedKFold(
@@ -93,16 +98,20 @@ class CrossValidator:
                 shuffle=True,
                 random_state=random_state,
             )
-            splits = splitter.split(X, y)
+
             scoring_metric = "f1_score"
 
         else:
-            if not pd.api.types.is_numeric_dtype(y):
-                raise ValueError("Regression target must be numeric.")
-
-            if not np.isfinite(y.to_numpy(dtype=float)).all():
+            try:
+                y_numeric = pd.to_numeric(y)
+            except (TypeError, ValueError) as exc:
                 raise ValueError(
-                    "Regression target contains infinite values."
+                    "Regression target must be numeric."
+                ) from exc
+
+            if not np.isfinite(y_numeric.to_numpy(dtype=float)).all():
+                raise ValueError(
+                    "Regression target must not contain infinite values."
                 )
 
             splitter = KFold(
@@ -110,8 +119,10 @@ class CrossValidator:
                 shuffle=True,
                 random_state=random_state,
             )
-            splits = splitter.split(X)
+
             scoring_metric = "r2_score"
+
+        splits = splitter.split(X, y)
 
         # Convert infinite feature values into missing values.
         X = X.replace([np.inf, -np.inf], np.nan)
@@ -204,6 +215,12 @@ class CrossValidator:
                                     predictions,
                                 )
                             ),
+                            "balanced_accuracy": float(
+                                balanced_accuracy_score(
+                                    y_validation_aligned,
+                                    predictions,
+                                )
+                            ),
                             "precision": float(
                                 precision_score(
                                     y_validation_aligned,
@@ -228,6 +245,12 @@ class CrossValidator:
                                     zero_division=0,
                                 )
                             ),
+                            "matthews_corrcoef": float(
+                                matthews_corrcoef(
+                                    y_validation_aligned,
+                                    predictions,
+                                )
+                            ),
                         }
 
                     else:
@@ -235,6 +258,7 @@ class CrossValidator:
                             y_validation_aligned,
                             predictions,
                         )
+
                         metrics = {
                             "mae": float(
                                 mean_absolute_error(
@@ -246,6 +270,12 @@ class CrossValidator:
                             "rmse": float(np.sqrt(mse)),
                             "r2_score": float(
                                 r2_score(
+                                    y_validation_aligned,
+                                    predictions,
+                                )
+                            ),
+                            "explained_variance": float(
+                                explained_variance_score(
                                     y_validation_aligned,
                                     predictions,
                                 )
@@ -306,6 +336,7 @@ class CrossValidator:
                 f"All models failed cross-validation: {errors}"
             )
 
+        # Preserve the existing model-selection criteria.
         if task == "classification":
             best_model_name = max(
                 successful,

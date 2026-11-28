@@ -17,6 +17,7 @@ from sklearn.model_selection import train_test_split
 from src.nexus.ml.explainability import ExplainabilityService
 from src.nexus.ml.model_registry import ModelRegistry
 from src.nexus.services.data_preprocessor import DatasetPreprocessor
+from src.nexus.ml.evaluation import ModelEvaluationService
 
 
 class MLTrainer:
@@ -231,6 +232,63 @@ class MLTrainer:
             random_state=random_state,
         )
 
+
+        # Generate advanced evaluation for the selected model.
+                # Generate advanced evaluation for the selected model.
+        evaluation = ModelEvaluationService()
+
+        best_model = successful[best_model_name]["model"]
+
+        # Generate predictions using the same trained model.
+        y_train_predictions = best_model.predict(X_train_processed)
+        y_test_predictions = best_model.predict(X_test_processed)
+
+        if task == "classification":
+            model_classes = getattr(best_model, "classes_", None)
+
+            predict_proba = getattr(best_model, "predict_proba", None)
+
+            y_test_probabilities = None
+
+            if callable(predict_proba) and model_classes is not None:
+                y_test_probabilities = predict_proba(X_test_processed)
+
+            # Evaluate training performance.
+            training_evaluation = evaluation.evaluate_classification(
+                y_true=y_train,
+                y_pred=y_train_predictions,
+                class_labels=model_classes,
+            )
+
+            # Evaluate test performance, including probability metrics.
+            advanced_evaluation = evaluation.evaluate_classification(
+                y_true=y_test,
+                y_pred=y_test_predictions,
+                y_proba=y_test_probabilities,
+                class_labels=model_classes,
+            )
+
+        else:
+            # Evaluate training performance.
+            training_evaluation = evaluation.evaluate_regression(
+                y_true=y_train,
+                y_pred=y_train_predictions,
+            )
+
+            # Evaluate test performance.
+            advanced_evaluation = evaluation.evaluate_regression(
+                y_true=y_test,
+                y_pred=y_test_predictions,
+            )
+
+        # Compare training and test performance.
+        generalization_diagnostics = evaluation.compare_generalization(
+            train_report=training_evaluation,
+            test_report=advanced_evaluation,
+            task=task,
+        )
+
+
         return {
             "task": task,
             "target_column": target_column,
@@ -241,4 +299,6 @@ class MLTrainer:
             "training_rows": len(y_train),
             "testing_rows": len(y_test),
             "explainability": explainability,
+            "advanced_evaluation": advanced_evaluation,
+            "generalization_diagnostics": generalization_diagnostics,
         }

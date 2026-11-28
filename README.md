@@ -239,9 +239,11 @@ The agent is integrated with the common AgentExecutor and workflow orchestration
 
 - The Data Preparation Agent currently applies `fit_transform` to the dataset supplied to it.
 - The ML Trainer implements a separate train/test evaluation workflow: it splits the data before fitting preprocessing transformations, fits preprocessing on training features only, and transforms test features using the fitted preprocessor.
-- A standalone `CrossValidator` supports classification and regression evaluation using stratified or standard K-fold splitting, respectively.
+- A standalone `CrossValidator` supports classification and regression using Stratified K-Fold and K-Fold splitting, respectively.
 - Cross-validation fits preprocessing independently within each training fold to reduce data leakage.
-- Hyperparameter optimization is not yet implemented.
+- Hyperparameter optimization supports Grid Search and Randomized Search with configurable parameter spaces and cross-validation.
+- Model explainability uses permutation importance and native feature importance where supported.
+- Advanced evaluation includes classification and regression metrics, optional probability-based metrics, and training-versus-test generalization diagnostics.
 - Outlier detection reports potential outliers; it does not automatically treat or remove them.
 - Current real-world benchmarks demonstrate compatibility with selected datasets, not broad dataset reliability or production-scale performance.
 - Synthetic automated tests do not establish real-world model accuracy.
@@ -276,9 +278,9 @@ The benchmark report is generated at:
 
 | Validation | Result |
 |---|---:|
-| Complete automated tests | 192 passed |
-| Dependency health | No broken requirements |
-| Git whitespace validation | No errors reported |
+| Complete automated test suite | 251 passed |
+| Dependency health | No broken requirements (previously verified) |
+| Git whitespace validation | No errors reported (previously verified) |
 
 ### Dataset Validation Strategy
 
@@ -309,8 +311,8 @@ Real-world benchmark results are initial experiments, not proof of generalizatio
 
 | Dataset | Winning model | Metric |
 |---|---|---:|
-| Wine Classification | Random Forest | Accuracy: 1.0000 |
-| Diabetes Regression | Linear Regression | R²: 0.4526 |
+| Wine Classification | Logistic Regression | Weighted F1: 0.9833 ± 0.0136 |
+| Diabetes Regression | Linear Regression | R²: 0.4785 ± 0.0850 |
 
 **Five-fold cross-validation — random_state=42**
 
@@ -338,12 +340,12 @@ These benchmarks use selected datasets and fixed configurations. They do not est
 | 7 | ML model registry, training workflow and artifact management | Implemented and tested |
 | 8 | Initial real-world classification and regression benchmarks | Executed |
 | 9 | Standalone cross-validation and real-world benchmark integration | Implemented, tested and executed |
+| 10 | Advanced model evaluation, probability metrics and generalization diagnostics | Implemented and tested |
 
 ## Planned Development
 
-- Hyperparameter optimization and advanced model selection.
-- Feature importance and model explainability.
-- Class imbalance handling and advanced evaluation.
+- Class imbalance handling and additional evaluation strategies.
+- Class imbalance handling and additional evaluation strategies.
 - Dataset downloading and controlled local dataset management.
 - Model Development Agent integration.
 - Evaluation Agent and technical report generation.
@@ -382,7 +384,7 @@ NEXUS AI LAB includes a custom hyperparameter optimization engine.
 
 ### Evaluation
 - Classification: weighted F1 score.
-- Regression: R? score.
+- Regression: R² score.
 - Stratified K-Fold and K-Fold cross-validation.
 - Configurable folds and random state.
 - Fold-local preprocessing to prevent validation data leakage.
@@ -448,4 +450,107 @@ Run the trainer and workflow integration tests:
 
 ```powershell
 python -m pytest tests/test_ml_trainer.py tests/test_ml_workflow.py -v
+```
+
+## Advanced Model Evaluation
+
+NEXUS AI LAB includes an advanced model evaluation service for classification and regression workflows. It provides detailed performance metrics, probability-based classification evaluation, and training-versus-test generalization diagnostics.
+
+### Classification Evaluation
+
+The classification evaluation service calculates:
+
+- Accuracy.
+- Balanced accuracy.
+- Weighted precision, recall and F1-score.
+- Matthews correlation coefficient (MCC).
+- Confusion matrix.
+- Per-class precision, recall, F1-score, support and specificity.
+
+When predicted probabilities are available, the service additionally calculates:
+
+- Binary ROC-AUC.
+- Binary average precision (PR-AUC).
+- Multiclass macro one-vs-rest ROC-AUC.
+- Multiclass macro average precision.
+- Per-class average precision for multiclass classification.
+
+Probability-based metrics are marked unavailable with an explanatory reason when the required probability data or class representation is insufficient.
+
+### Regression Evaluation
+
+The regression evaluation service calculates:
+
+- Mean Absolute Error (MAE).
+- Mean Squared Error (MSE).
+- Root Mean Squared Error (RMSE).
+- R² score.
+- Explained variance.
+- Median absolute error.
+- Maximum error.
+
+It also generates residual diagnostics, including mean, median, standard deviation, mean absolute residual and maximum absolute residual.
+
+### Generalization Diagnostics
+
+The evaluation service compares training and test metrics to identify potential generalization gaps.
+
+Classification comparisons include accuracy, balanced accuracy and weighted F1-score.
+
+Regression comparisons include MAE, RMSE and R².
+
+The resulting report includes training and test values, generalization gaps, evaluation row counts and interpretation notes.
+
+Training metrics are in-sample measurements and can be optimistic. Generalization gaps should be interpreted in the context of dataset size, variability and cross-validation results.
+
+### Cross-Validation Integration
+
+The standalone `CrossValidator` supports:
+
+- Stratified K-Fold classification evaluation.
+- K-Fold regression evaluation.
+- Fold-local preprocessing to reduce data leakage.
+- Fold-level performance metrics.
+- Mean and standard deviation across folds.
+- Classification metrics including accuracy, balanced accuracy, weighted precision, recall, F1-score and MCC.
+- Regression metrics including MAE, MSE, RMSE, R² and explained variance.
+
+The current model-selection criteria are weighted F1-score for classification and R² for regression.
+
+### Training Workflow Integration
+
+The ML Trainer integrates advanced evaluation after selecting the best-performing model.
+
+It generates training and held-out test evaluation reports. For classification models that support `predict_proba`, probability-based metrics are also calculated.
+
+The training result includes:
+
+- `advanced_evaluation`
+- `generalization_diagnostics`
+- `explainability`
+
+These results are returned through the ML workflow.
+
+### Important Limitations
+
+- ROC-AUC and average precision require suitable probability predictions and class representation.
+- AUC metrics are evaluation measures, not the current hyperparameter selection criteria.
+- Training metrics are in-sample and may overestimate performance.
+- A positive generalization gap indicates weaker test performance for the compared metric, but does not independently prove overfitting.
+- Cross-validation results depend on the dataset, fold configuration and random state.
+- Metrics from different datasets or evaluation configurations should not be compared without considering their context.
+- The current evaluation service does not establish production readiness or guarantee performance on unseen data.
+
+### Tests
+
+Run the evaluation tests:
+
+```powershell
+& $python -m pytest tests/test_evaluation.py tests/test_cross_validator.py -v
+```
+
+Run trainer and workflow integration tests:
+
+```powershell
+& $python -m pytest tests/test_ml_trainer.py tests/test_ml_workflow.py -v
 ```

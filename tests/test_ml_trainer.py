@@ -66,6 +66,20 @@ def test_classification_training(classification_data):
     assert explanation["feature_count"] > 0
     assert explanation["n_repeats"] == 5
     assert len(explanation["permutation_importance"]) > 0
+    evaluation = result["advanced_evaluation"]
+
+    assert evaluation["task"] == "classification"
+    assert "accuracy" in evaluation["metrics"]
+    assert "balanced_accuracy" in evaluation["metrics"]
+    assert "matthews_correlation" in evaluation["metrics"]
+    assert evaluation["confusion_matrix"]["values"]
+    assert evaluation["per_class_metrics"]
+
+    probability_metrics = evaluation["probability_metrics"]
+
+    assert probability_metrics["status"] == "available"
+    assert "roc_auc" in probability_metrics["metrics"]
+    assert "average_precision" in probability_metrics["metrics"]
 
 
 def test_regression_training(regression_data):
@@ -87,6 +101,13 @@ def test_regression_training(regression_data):
     assert explanation["feature_count"] > 0
     assert explanation["n_repeats"] == 5
     assert len(explanation["permutation_importance"]) > 0
+    evaluation = result["advanced_evaluation"]
+
+    assert evaluation["task"] == "regression"
+    assert "mae" in evaluation["metrics"]
+    assert "rmse" in evaluation["metrics"]
+    assert "r2_score" in evaluation["metrics"]
+    assert "mean_residual" in evaluation["residual_diagnostics"]
 
 
 def test_missing_target_column_is_rejected(classification_data):
