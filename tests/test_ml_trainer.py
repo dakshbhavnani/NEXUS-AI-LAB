@@ -142,3 +142,73 @@ def test_target_is_not_used_as_a_feature(classification_data):
     )
 
     assert "target" not in result["preprocessor"].feature_columns
+
+
+def test_classification_training_without_resampling_reports_distribution(
+    classification_data,
+):
+    result = MLTrainer().train(
+        frame=classification_data,
+        target_column="target",
+        task="classification",
+    )
+
+    assert result["imbalance_analysis"] is not None
+    assert result["resampling_report"] is None
+    assert result["model_training_rows"] == result["training_rows"]
+
+
+@pytest.mark.parametrize(
+    "method",
+    ["random_over", "random_under", "smote"],
+)
+def test_classification_training_with_resampling(
+    classification_data,
+    method,
+):
+    result = MLTrainer().train(
+        frame=classification_data,
+        target_column="target",
+        task="classification",
+        resampling_method=method,
+    )
+
+    report = result["resampling_report"]
+
+    assert report is not None
+    assert report["method"] == method
+    assert result["model_training_rows"] == report["resampled_samples"]
+    assert result["training_rows"] == report["original_samples"]
+    assert result["testing_rows"] > 0
+
+    # Evaluation must use the original training partition.
+    assert (
+        result["generalization_diagnostics"]["training_rows"]
+        == result["training_rows"]
+    )
+
+
+def test_regression_training_rejects_resampling(regression_data):
+    with pytest.raises(
+        ValueError,
+        match="only for classification",
+    ):
+        MLTrainer().train(
+            frame=regression_data,
+            target_column="target",
+            task="regression",
+            resampling_method="random_over",
+        )
+
+
+def test_invalid_resampling_method_is_rejected(classification_data):
+    with pytest.raises(
+        ValueError,
+        match="Unsupported resampling method",
+    ):
+        MLTrainer().train(
+            frame=classification_data,
+            target_column="target",
+            task="classification",
+            resampling_method="invalid",
+        )

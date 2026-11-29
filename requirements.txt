@@ -4,6 +4,7 @@ pydantic
 pandas
 numpy
 scikit-learn
+imbalanced-learn
 joblib
 python-dotenv
 pytest

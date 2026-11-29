@@ -20,6 +20,7 @@ from sklearn.metrics import (
 from sklearn.model_selection import KFold, StratifiedKFold
 
 from src.nexus.ml.model_registry import ModelRegistry
+from src.nexus.ml.imbalance import ImbalanceHandlingService
 from src.nexus.schemas.preparation import PreparationConfig
 from src.nexus.services.data_preprocessor import DatasetPreprocessor
 
@@ -35,6 +36,9 @@ class CrossValidator:
         n_splits: int = 5,
         random_state: int = 42,
         preparation_config: PreparationConfig | None = None,
+        resampling_method: str | None = None,
+        resampling_strategy="auto",
+        smote_k_neighbors: int = 5,
     ) -> dict:
         """Compare models using identical folds and fold-local preprocessing."""
 
@@ -57,6 +61,20 @@ class CrossValidator:
 
         if n_splits < 2:
             raise ValueError("n_splits must be at least 2.")
+
+        if resampling_method is not None:
+            if task != "classification":
+                raise ValueError(
+                    "Resampling is supported only for classification tasks."
+                )
+
+            if (
+                resampling_method
+                not in ImbalanceHandlingService.SUPPORTED_METHODS
+            ):
+                raise ValueError(
+                    f"Unsupported resampling method: {resampling_method}"
+                )
 
         data = frame.copy().reset_index(drop=True)
         data = data.dropna(subset=[target_column])
@@ -176,10 +194,33 @@ class CrossValidator:
                     "two target classes after preprocessing."
                 )
 
+            # Resample only the preprocessed training partition.
+            X_model_train = X_train_processed
+            y_model_train = y_train_aligned
+            resampling_report = None
+
+            if resampling_method is not None:
+                imbalance_service = ImbalanceHandlingService()
+
+                (
+                    X_model_train,
+                    y_model_train,
+                    resampling_report,
+                ) = imbalance_service.resample(
+                    X=X_train_processed,
+                    y=y_train_aligned,
+                    method=resampling_method,
+                    random_state=random_state,
+                    sampling_strategy=resampling_strategy,
+                    k_neighbors=smote_k_neighbors,
+                )
+
             fold_details.append({
                 "fold": fold_number,
                 "training_rows": len(y_train_aligned),
+                "resampled_training_rows": len(y_model_train),
                 "validation_rows": len(y_validation_aligned),
+                "resampling_report": resampling_report,
             })
 
             # get_models() returns fresh estimators for this fold.
@@ -204,7 +245,7 @@ class CrossValidator:
                     continue
 
                 try:
-                    model.fit(X_train_processed, y_train_aligned)
+                    model.fit(X_model_train, y_model_train)
                     predictions = model.predict(X_validation_processed)
 
                     if task == "classification":

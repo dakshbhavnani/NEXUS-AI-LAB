@@ -18,6 +18,7 @@ from src.nexus.ml.explainability import ExplainabilityService
 from src.nexus.ml.model_registry import ModelRegistry
 from src.nexus.services.data_preprocessor import DatasetPreprocessor
 from src.nexus.ml.evaluation import ModelEvaluationService
+from src.nexus.ml.imbalance import ImbalanceHandlingService
 
 
 class MLTrainer:
@@ -30,6 +31,9 @@ class MLTrainer:
         task: str,
         test_size: float = 0.2,
         random_state: int = 42,
+        resampling_method: str | None = None,
+        resampling_strategy="auto",
+        smote_k_neighbors: int = 5,
     ) -> dict:
         if not isinstance(frame, pd.DataFrame):
             raise TypeError("Input data must be a pandas DataFrame.")
@@ -116,6 +120,38 @@ class MLTrainer:
         if y_train.nunique() < 2 and task == "classification":
             raise ValueError("Training data contains fewer than two target classes.")
 
+        # Preserve the original training partition for evaluation.
+        X_model_train = X_train_processed
+        y_model_train = y_train
+
+        imbalance_analysis = None
+        resampling_report = None
+
+        if task == "classification":
+            imbalance_service = ImbalanceHandlingService()
+
+            # Analyze the original training class distribution.
+            imbalance_analysis = imbalance_service.detect_imbalance(
+                y_train
+            )
+
+            if resampling_method is not None:
+                X_model_train, y_model_train, resampling_report = (
+                    imbalance_service.resample(
+                        X=X_train_processed,
+                        y=y_train,
+                        method=resampling_method,
+                        random_state=random_state,
+                        sampling_strategy=resampling_strategy,
+                        k_neighbors=smote_k_neighbors,
+                    )
+                )
+
+        elif resampling_method is not None:
+            raise ValueError(
+                "Resampling is supported only for classification tasks."
+            )
+
         models = ModelRegistry.get_models(
             task=task,
             random_state=random_state,
@@ -125,7 +161,7 @@ class MLTrainer:
 
         for model_name, model in models.items():
             try:
-                model.fit(X_train_processed, y_train)
+                model.fit(X_model_train, y_model_train)
                 predictions = model.predict(X_test_processed)
 
                 if task == "classification":
@@ -301,4 +337,7 @@ class MLTrainer:
             "explainability": explainability,
             "advanced_evaluation": advanced_evaluation,
             "generalization_diagnostics": generalization_diagnostics,
+            "imbalance_analysis": imbalance_analysis,
+            "resampling_report": resampling_report,
+            "model_training_rows": len(y_model_train),
         }

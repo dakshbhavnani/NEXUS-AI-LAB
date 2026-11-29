@@ -318,3 +318,124 @@ def test_preparation_configuration_is_supported(classification_data):
     # Evaluation must not modify the caller's configuration.
     assert config.target_column is None
     assert config.scaling_strategy == ScalingStrategy.MINMAX
+
+
+
+def test_classification_cv_without_resampling_reports_original_counts(
+    classification_data,
+):
+    result = CrossValidator().evaluate(
+        classification_data,
+        "target",
+        "classification",
+        n_splits=5,
+    )
+
+    assert len(result["folds"]) == 5
+
+    for fold in result["folds"]:
+        assert fold["training_rows"] == 96
+        assert fold["resampled_training_rows"] == 96
+        assert fold["validation_rows"] == 24
+        assert fold["resampling_report"] is None
+
+
+@pytest.mark.parametrize(
+    "resampling_method",
+    ["random_over", "random_under", "smote"],
+)
+def test_classification_cv_with_resampling_preserves_validation_data(
+    classification_data,
+    resampling_method,
+    monkeypatch,
+):
+    import src.nexus.ml.imbalance as imbalance_module
+
+    original_resample = imbalance_module.ImbalanceHandlingService.resample
+    resampled_inputs = []
+
+    def recording_resample(self, X, y, **kwargs):
+        resampled_inputs.append({
+            "X_indices": set(X.index),
+            "y_indices": set(y.index),
+        })
+        return original_resample(self, X, y, **kwargs)
+
+    monkeypatch.setattr(
+        imbalance_module.ImbalanceHandlingService,
+        "resample",
+        recording_resample,
+    )
+
+    n_splits = 5
+    random_state = 42
+
+    result = CrossValidator().evaluate(
+        classification_data,
+        "target",
+        "classification",
+        n_splits=n_splits,
+        random_state=random_state,
+        resampling_method=resampling_method,
+    )
+
+    data = classification_data.reset_index(drop=True)
+    X = data.drop(columns=["target"])
+    y = data["target"]
+
+    splitter = StratifiedKFold(
+        n_splits=n_splits,
+        shuffle=True,
+        random_state=random_state,
+    )
+
+    expected_folds = list(splitter.split(X, y))
+
+    assert len(resampled_inputs) == n_splits
+    assert len(result["folds"]) == n_splits
+
+    for fold_number, (train_indices, validation_indices) in enumerate(
+        expected_folds
+    ):
+        expected_train = set(train_indices)
+        expected_validation = set(validation_indices)
+
+        recorded = resampled_inputs[fold_number]
+        fold_report = result["folds"][fold_number]
+
+        # Only training-fold rows may enter the resampling service.
+        assert recorded["X_indices"] == expected_train
+        assert recorded["y_indices"] == expected_train
+        assert recorded["X_indices"].isdisjoint(expected_validation)
+
+        # Validation data must retain its original size.
+        assert fold_report["training_rows"] == len(expected_train)
+        assert fold_report["validation_rows"] == len(expected_validation)
+        assert fold_report["resampled_training_rows"] > 0
+        assert fold_report["resampling_report"] is not None
+
+
+def test_cross_validation_rejects_resampling_for_regression(
+    regression_data,
+):
+    with pytest.raises(ValueError, match="only for classification"):
+        CrossValidator().evaluate(
+            regression_data,
+            "target",
+            "regression",
+            n_splits=5,
+            resampling_method="random_over",
+        )
+
+
+def test_cross_validation_rejects_unsupported_resampling_method(
+    classification_data,
+):
+    with pytest.raises(ValueError, match="Unsupported resampling method"):
+        CrossValidator().evaluate(
+            classification_data,
+            "target",
+            "classification",
+            n_splits=5,
+            resampling_method="invalid_method",
+        )
