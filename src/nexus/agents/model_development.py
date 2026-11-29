@@ -186,6 +186,7 @@ class ModelDevelopmentAgent(BaseAgent):
             "explainability": result["explainability"],
             "optimization": result["optimization"],
             "artifact_path": result["artifact_path"],
+            "evaluation_data": result["evaluation_data"],
         })
 
     @classmethod

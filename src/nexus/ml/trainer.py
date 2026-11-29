@@ -324,6 +324,27 @@ class MLTrainer:
             task=task,
         )
 
+                # Preserve genuine held-out predictions for downstream evaluation.
+        evaluation_data = {
+            "y_true": y_test.tolist(),
+            "y_pred": np.asarray(y_test_predictions).tolist(),
+            "train_y_true": y_train.tolist(),
+            "train_y_pred": np.asarray(y_train_predictions).tolist(),
+        }
+
+        if task == "classification":
+            evaluation_data["class_labels"] = (
+                np.asarray(model_classes).tolist()
+                if model_classes is not None
+                else None
+            )
+
+            evaluation_data["y_proba"] = (
+                np.asarray(y_test_probabilities).tolist()
+                if y_test_probabilities is not None
+                else None
+            )
+
 
         return {
             "task": task,
@@ -340,4 +361,5 @@ class MLTrainer:
             "imbalance_analysis": imbalance_analysis,
             "resampling_report": resampling_report,
             "model_training_rows": len(y_model_train),
+            "evaluation_data": evaluation_data,
         }

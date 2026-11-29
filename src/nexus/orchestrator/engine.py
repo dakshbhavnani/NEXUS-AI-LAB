@@ -7,6 +7,7 @@ from src.nexus.orchestrator.models import (
     WorkflowStage,
 )
 from src.nexus.orchestrator.task_manager import TaskManager
+from src.nexus.orchestrator.runner import WorkflowRunner
 
 
 class OrchestrationEngine:
@@ -105,4 +106,22 @@ class OrchestrationEngine:
 
         return self.task_manager.list_tasks(
             workflow.run_id
+        )
+
+    def run_workflow(
+        self,
+        workflow: WorkflowRun,
+        project: ProjectRequest,
+        agents=None,
+    ):
+        """Execute an existing workflow plan."""
+
+        runner = WorkflowRunner(
+            task_manager=self.task_manager,
+            agents=agents,
+        )
+
+        return runner.run(
+            workflow=workflow,
+            project=project,
         )

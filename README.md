@@ -554,3 +554,44 @@ Run trainer and workflow integration tests:
 ```powershell
 & $python -m pytest tests/test_ml_trainer.py tests/test_ml_workflow.py -v
 ```
+
+
+## End-to-End Workflow Orchestration
+
+NEXUS AI LAB includes a sequential multi-agent workflow runner that coordinates the complete supervised machine learning lifecycle.
+
+### Workflow stages
+
+1. **Research** — analyzes the project description and identifies the problem type and technical approach.
+2. **Dataset Discovery** — searches supported dataset providers when a local dataset is not supplied.
+3. **Data Preparation** — inspects dataset quality, preprocessing requirements, missing values, duplicates, and feature characteristics.
+4. **Model Development** — trains and compares supported machine learning models, with optional optimization and imbalance handling.
+5. **Evaluation** — evaluates held-out predictions and provides model performance and generalization diagnostics.
+6. **Reporting** — generates structured JSON and Markdown workflow reports.
+
+The runner coordinates task execution, transfers outputs between agents, tracks workflow status, and handles failures by cancelling pending tasks.
+
+### Current workflow requirements and limitations
+
+- A local dataset file is required for data preparation and model training.
+- Dataset Discovery currently returns candidate metadata; it does not automatically download datasets.
+- Supervised model development currently supports classification and regression.
+- Data preparation generates a separate processed dataset and quality report. Model training uses the original dataset so preprocessing can be fitted on training data only, avoiding data leakage.
+- Evaluation uses held-out predictions produced during model development.
+- Reports are generated in JSON and Markdown formats.
+
+### Real-World Benchmark Validation
+
+NEXUS was benchmarked using the Wine Classification and Diabetes Progression datasets.
+
+| Dataset | Evaluation | Best model | Result |
+|---|---|---|---:|
+| Wine | Holdout accuracy | Random Forest | 100.00% |
+| Wine | 5-fold CV accuracy | Logistic Regression | 98.33% |
+| Diabetes | Holdout R² | Linear Regression | 0.4526 |
+| Diabetes | 5-fold CV R² | Linear Regression | 0.4785 |
+
+Benchmark datasets were evaluated using both holdout testing and five-fold cross-validation. Results demonstrate strong Wine classification performance and moderate Diabetes regression performance.
+
+Detailed benchmark output:
+`artifacts/benchmarks/real_world_benchmark.json`
